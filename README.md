@@ -1,87 +1,128 @@
-# Welcome to React Router!
+## Smart To‑Do List (Dependency‑Aware)
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A small React Router + TypeScript app that implements a **dependency‑aware to‑do list**.  
+Tasks can depend on other tasks, and the UI enforces rules about which states are allowed based on those dependencies.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+### Features
 
-## Features
+- **Dependency‑aware states**: Tasks can be marked **TODO**, **IN PROGRESS**, **BLOCKED**, or **DONE**.
+- **Actionable vs blocked logic**:
+  - A task is **actionable** only when all of its dependencies are **DONE**.
+  - Blocked tasks cannot be moved by the user until their blockers are completed.
+- **State transitions guarded in the UI**:
+  - Status dropdown only offers **TODO / IN PROGRESS / DONE**.
+  - When a task is effectively blocked, its status badge becomes read‑only.
+- **Cycle detection for dependencies**:
+  - When adding a new dependency, the app checks if it would create a cycle (A → B → … → A) and shows an error instead of allowing it.
+- **Task management**:
+  - Create new tasks.
+  - Inline title editing.
+  - Delete tasks.
+  - View and add dependencies from each task row.
+- **Filtering by state**:
+  - Compact filter using a funnel icon.
+  - Options: **ALL**, **TODO**, **IN PROGRESS**, **BLOCKED**, **DONE**.
+- **Feedback & error handling**:
+  - API errors (including add‑dependency failures) are surfaced in a top‑level toast.
+- **Modern UI stack**:
+  - React Router 7, React 19, TypeScript.
+  - TailwindCSS‑based styling and simple, clean components.
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+### Architecture overview
 
-## Getting Started
+- **Frontend only** in this repo, built with React Router.
+- Expects a **JSON API backend** running at:
+  - `http://localhost:8000` (see `app/utils/constants.ts`).
+- The frontend talks to endpoints via `app/services/api.ts` and normalizes responses in `app/utils/apiMapper.ts`.
 
-### Installation
+You will need to run a compatible backend on port `8000` for the app to load and mutate tasks.
 
-Install the dependencies:
+## Getting started
+
+### Prerequisites
+
+- **Node.js**: v18+ recommended.
+- A **backend API** listening on `http://localhost:8000` with the expected task endpoints.
+
+### Install dependencies
+
+From the project root:
 
 ```bash
+# with npm
 npm install
+
+# or with Yarn
+yarn
+
+# or with pnpm
+pnpm install
 ```
 
-### Development
+### Run the development server
 
-Start the development server with HMR:
+Make sure your backend API is running on `http://localhost:8000`, then:
 
 ```bash
+# with npm
 npm run dev
+
+# or with Yarn
+yarn dev
+
+# or with pnpm
+pnpm dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+By default, the app will be available at `http://localhost:5173`.
 
-## Building for Production
+## Production build and serve
 
-Create a production build:
+### Build
 
 ```bash
+# with npm
 npm run build
+
+# or with Yarn
+yarn build
+
+# or with pnpm
+pnpm build
 ```
 
-## Deployment
+This produces the optimized client and server bundles in `build/`.
 
-### Docker Deployment
+### Start (serve the built app)
 
-To build and run using Docker:
+After building:
 
 ```bash
-docker build -t my-app .
+# with npm
+npm run start
 
-# Run the container
-docker run -p 3000:3000 my-app
+# or with Yarn
+yarn start
+
+# or with pnpm
+pnpm start
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
+The app will start using the server bundle (`react-router-serve ./build/server/index.js`).
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
+## Type checking
 
-### DIY Deployment
+Run a full TypeScript and route‑types check:
 
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
+```bash
+# with npm
+npm run typecheck
 
-Make sure to deploy the output of `npm run build`
+# or with Yarn
+yarn typecheck
 
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
+# or with pnpm
+pnpm typecheck
 ```
 
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+This will generate React Router types and run `tsc` in strict mode.
